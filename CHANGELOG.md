@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on Keep a Changelog (https://keepachangelog.com/en/1.1.0/)
 and this project adheres to Semantic Versioning (https://semver.org/).
 ---
+## [1.6.1] - 2026-12-04
+### Fixed
+- `export_prefixed_env`: strip the `ARGOCD_ENV_` (and `PARAM_`) prefix as many
+  times as it occurs, not only once. A variable written with the prefix in the
+  Application spec (e.g. `ARGOCD_ENV_HELM_TEMPLATE_OPTIONS`) reaches the plugin
+  as `ARGOCD_ENV_ARGOCD_ENV_HELM_TEMPLATE_OPTIONS`, because Argo CD adds the
+  prefix itself. It used to be exported as `ARGOCD_ENV_HELM_TEMPLATE_OPTIONS`
+  and silently ignored; it is now exported as `HELM_TEMPLATE_OPTIONS`.
+
+### Changed
+- `export_prefixed_env`: when the same variable is set with different numbers
+  of prefixes (e.g. `ARGOCD_ENV_FOO` and `ARGOCD_ENV_ARGOCD_ENV_FOO`), the one
+  with the fewest prefixes is exported and the others are skipped with a
+  warning. Previously the result depended on the order of the environment.
 
 ## [1.6.0] - 2026-09-29
 ### Removed
