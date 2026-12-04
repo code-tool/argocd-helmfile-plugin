@@ -95,14 +95,31 @@ split_words() {
 # export <prefix>NAME=value as NAME=value
 # https://argo-cd.readthedocs.io/en/latest/operator-manual/upgrading/2.3-2.4/
 export_prefixed_env() {
-  local prefix="${1}" n v name
+  local prefix="${1}" n v name candidate
   while IFS='=' read -r -d '' n v; do
     [[ "${n}" == "${prefix}"* ]] || continue
     name="${n#"${prefix}"}"
+
+    # strip the prefix as many times as it was added
+    # (ARGOCD_ENV_ARGOCD_ENV_ARGOCD_ENV_FOO -> FOO)
+    while [[ "${name}" == "${prefix}"* ]]; do
+      name="${name#"${prefix}"}"
+    done
+
     if [[ ! "${name}" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
       echoerr "WARNING: ignoring ${n}, '${name}' is not a valid variable name"
       continue
     fi
+
+    candidate="${prefix}${name}"
+    while [[ "${candidate}" != "${n}" ]]; do
+      if [[ -v "${candidate}" ]]; then
+        echoerr "WARNING: ignoring ${n}, ${candidate} is also set"
+        continue 2
+      fi
+      candidate="${prefix}${candidate}"
+    done
+
     export "${name}=${v}"
   done < <(env -0)
 }
