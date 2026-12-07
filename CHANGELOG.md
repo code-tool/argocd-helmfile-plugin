@@ -18,7 +18,7 @@ and this project adheres to Semantic Versioning (https://semver.org/).
 - `export_prefixed_env`: when the same variable is set with different numbers
   of prefixes (e.g. `ARGOCD_ENV_FOO` and `ARGOCD_ENV_ARGOCD_ENV_FOO`), the one
   with the fewest prefixes is exported and the others are skipped with a
-  warning. Previously the result depended on the order of the environment.
+  warning.
 
 ## [1.6.0] - 2026-09-29
 ### Removed
