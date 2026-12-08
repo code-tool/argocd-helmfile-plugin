@@ -114,3 +114,27 @@ setup() {
   assert_failure
   refute [ -e pwned ]
 }
+
+@test "discover: double ARGOCD_ENV_ prefix is stripped" {
+  export ARGOCD_ENV_ARGOCD_ENV_HELMFILE_GLOBAL_OPTIONS="-e prod --file custom.yaml"
+  run_plugin discover
+  assert_success
+  assert_output --partial "custom file path provided, assumed proper"
+}
+
+@test "discover: fewest ARGOCD_ENV_ prefixes wins" {
+  export ARGOCD_ENV_ARGOCD_ENV_HELMFILE_DISCOVERY_RESPONSE=false
+  export ARGOCD_ENV_ARGOCD_ENV_ARGOCD_ENV_HELMFILE_DISCOVERY_RESPONSE=true
+  run_plugin discover
+  assert_failure
+  [[ "${stderr}" == *"forced discovery response: disabled"* ]]
+}
+
+@test "discover: skipped duplicate is reported with a warning" {
+  export ARGOCD_ENV_HELMFILE_DISCOVERY_RESPONSE=true
+  export ARGOCD_ENV_ARGOCD_ENV_HELMFILE_DISCOVERY_RESPONSE=false
+  run_plugin discover
+  assert_success
+  assert_output --partial "forced discovery response: enabled"
+  [[ "${stderr}" == *"WARNING: ignoring ARGOCD_ENV_ARGOCD_ENV_HELMFILE_DISCOVERY_RESPONSE, ARGOCD_ENV_HELMFILE_DISCOVERY_RESPONSE is also set"* ]]
+}
